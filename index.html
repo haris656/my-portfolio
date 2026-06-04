@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Muhammad Haris Sultan // Security Engineer & AI Systems Builder</title>
+<meta name="description" content="Muhammad Haris Sultan. Offensive security and applied AI. Penetration testing, secure code review, AI agents, automation, and shipped AI products." />
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='4' fill='%2305070D'/><polygon points='20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5' fill='none' stroke='%2327E7FF' stroke-width='1.4'/><path d='M14 26V14l6 7 6-7v12' fill='none' stroke='%2327E7FF' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --void:#05070D;
+  --void-2:#070A12;
+  --panel:#0A0E18;
+  --panel-2:#0E1320;
+  --line:rgba(140,170,210,0.10);
+  --line-2:rgba(39,231,255,0.20);
+  --ink:#EAF1FA;
+  --ink-dim:#8B95AB;
+  --ink-faint:#566076;
+  --cyan:#27E7FF;
+  --cyan-2:#0BB8D4;
+  --green:#4DF0A4;
+  --red:#FF5468;
+  --amber:#FFC062;
+  --glow:0 0 24px rgba(39,231,255,.30);
+  --maxw:1240px;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --display:"Chakra Petch",sans-serif;
+  --body:"Hanken Grotesk",sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--void);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:17px;
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  cursor:none;
+}
+@media (hover:none){ body{cursor:auto} }
+::selection{background:rgba(39,231,255,.28);color:#fff}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+
+/* ============================================================
+   OVERLAYS
+   ============================================================ */
+.fx-grain,.fx-scan,.fx-vignette{position:fixed;inset:0;pointer-events:none;z-index:9000}
+.fx-grain{
+  opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.fx-scan{
+  opacity:.35;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.18) 3px,rgba(0,0,0,0) 4px);
+}
+.fx-vignette{
+  background:radial-gradient(120% 90% at 50% -10%,rgba(39,231,255,.06),transparent 55%),
+             radial-gradient(120% 120% at 50% 110%,rgba(0,0,0,.6),transparent 60%);
+}
+
+/* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+.cur-dot,.cur-ring{position:fixed;top:0;left:0;border-radius:50%;pointer-events:none;z-index:10000;transform:translate(-50%,-50%)}
+.cur-dot{width:6px;height:6px;background:var(--cyan);box-shadow:var(--glow)}
+.cur-ring{width:34px;height:34px;border:1px solid rgba(39,231,255,.55);transition:width .22s var(--ease),height .22s var(--ease),border-color .22s,background .22s}
+.cur-ring.hot{width:54px;height:54px;border-color:rgba(39,231,255,.9);background:rgba(39,231,255,.07)}
+@media (hover:none){.cur-dot,.cur-ring{display:none}}
+
+/* ============================================================
+   BOOT / PRELOADER
+   ============================================================ */
+#boot{
+  position:fixed;inset:0;z-index:11000;background:var(--void);
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .6s ease,visibility .6s;
+}
+#boot.done{opacity:0;visibility:hidden}
+.boot-wrap{width:min(560px,86vw);font-family:var(--mono);font-size:13px}
+.boot-bar{height:1px;background:var(--line);margin:18px 0;position:relative;overflow:hidden}
+.boot-bar i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,transparent,var(--cyan));box-shadow:var(--glow)}
+.boot-line{color:var(--ink-dim);min-height:20px;letter-spacing:.04em}
+.boot-line b{color:var(--cyan);font-weight:500}
+.boot-line .ok{color:var(--green)}
+.boot-id{color:var(--ink-faint);letter-spacing:.3em;font-size:11px;text-transform:uppercase}
+
+/* ============================================================
+   LAYOUT HELPERS
+   ============================================================ */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+section{position:relative;padding:120px 0}
+.eyebrow{
+  font-family:var(--mono);font-size:12px;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--cyan);display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--cyan);box-shadow:var(--glow)}
+.s-title{
+  font-family:var(--display);font-weight:700;line-height:1.04;letter-spacing:-.01em;
+  font-size:clamp(2rem,5vw,3.4rem);
+}
+.s-sub{color:var(--ink-dim);max-width:60ch;margin-top:18px;font-size:1.05rem}
+.idx{font-family:var(--mono);font-size:12px;color:var(--ink-faint);letter-spacing:.2em}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+header{position:fixed;top:0;left:0;right:0;z-index:8000;transition:background .35s,border-color .35s,backdrop-filter .35s}
+header.scrolled{background:rgba(5,7,13,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:74px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:700;letter-spacing:.04em;font-size:15px}
+.brand .mark{width:30px;height:30px;flex:none}
+.brand .mark path,.brand .mark polygon{stroke:var(--cyan)}
+.brand b{color:var(--cyan)}
+.nav-links{display:flex;align-items:center;gap:34px;font-family:var(--mono);font-size:13px;letter-spacing:.06em}
+.nav-links a{color:var(--ink-dim);position:relative;padding:6px 0;transition:color .25s}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--cyan);box-shadow:var(--glow);transition:width .3s var(--ease)}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::after{width:100%}
+.nav-status{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--ink-dim);text-transform:uppercase}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.burger{display:none;background:none;border:1px solid var(--line);width:44px;height:40px;border-radius:6px;cursor:none;flex-direction:column;gap:5px;align-items:center;justify-content:center}
+.burger span{width:18px;height:1.5px;background:var(--ink);transition:.3s}
+.burger.x span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.burger.x span:nth-child(2){opacity:0}
+.burger.x span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+#mobileMenu{position:fixed;inset:0;z-index:7900;background:rgba(5,7,13,.97);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;opacity:0;visibility:hidden;transition:.4s}
+#mobileMenu.open{opacity:1;visibility:visible}
+#mobileMenu a{font-family:var(--display);font-size:28px;font-weight:600;color:var(--ink);position:relative;padding:4px 0}
+#mobileMenu a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--cyan);transition:width .3s}
+#mobileMenu a:hover::after{width:100%}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+#hero{min-height:100vh;display:flex;align-items:center;padding-top:90px;overflow:hidden}
+#term-bg{position:absolute;right:6%;top:50%;transform:translateY(-45%);width:435px;background:rgba(7,10,18,0.72);border:1px solid rgba(39,231,255,0.10);border-radius:9px;font-family:var(--mono);font-size:11.5px;line-height:1.7;overflow:hidden;z-index:1;pointer-events:none;opacity:0.44;backdrop-filter:blur(2px)}
+@media(max-width:1080px){#term-bg{display:none}}
+.tb-hd{background:rgba(14,19,32,0.9);padding:9px 14px;display:flex;align-items:center;gap:7px;border-bottom:1px solid rgba(39,231,255,0.07)}
+.tb-btn{width:11px;height:11px;border-radius:50%;flex:none}
+.tb-ttl{margin-left:6px;color:rgba(139,149,171,0.55);font-size:11px;letter-spacing:.05em}
+#tb-out{padding:12px 16px;height:264px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:0}
+.tbl{color:rgba(139,149,171,0.68);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.72}
+.tbl.cmd{color:rgba(234,241,250,0.86)}
+.tbl.cmd::before{content:'$ ';color:rgba(39,231,255,0.82)}
+.tbl.ok{color:rgba(77,240,164,0.70)}
+.tbl.wrn{color:rgba(255,189,46,0.70)}
+.tbl.err{color:rgba(255,84,104,0.70)}
+.tb-cur{display:inline-block;width:6px;height:12px;background:rgba(39,231,255,0.72);vertical-align:text-bottom;animation:blink .85s step-end infinite}
+.hero-grid-bg{position:absolute;inset:0;z-index:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 75%);opacity:.5}
+.hero-inner{position:relative;z-index:2;width:100%}
+.hero-top{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.hero-top .ln{flex:none;width:40px;height:1px;background:var(--cyan);box-shadow:var(--glow)}
+.glitch{
+  font-family:var(--display);font-weight:700;letter-spacing:-.02em;line-height:.92;
+  font-size:clamp(2.7rem,9.2vw,7.2rem);position:relative;
+}
+.glitch .l2{color:var(--cyan);text-shadow:var(--glow)}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none;clip-path:inset(0 0 0 0)}
+.glitch::before{color:var(--red);transform:translate(-2px,0);opacity:0;animation:gA 6s infinite steps(1)}
+.glitch::after{color:var(--cyan);transform:translate(2px,0);opacity:0;animation:gB 6s infinite steps(1)}
+@keyframes gA{0%,97%,100%{opacity:0;clip-path:inset(0 0 100% 0)}97.5%{opacity:.7;clip-path:inset(10% 0 60% 0)}98.5%{opacity:.7;clip-path:inset(60% 0 10% 0)}}
+@keyframes gB{0%,97%,100%{opacity:0;clip-path:inset(100% 0 0 0)}97.6%{opacity:.6;clip-path:inset(40% 0 35% 0)}98.7%{opacity:.6;clip-path:inset(20% 0 55% 0)}}
+
+.hero-statement{font-family:var(--display);font-weight:500;font-size:clamp(1.2rem,2.6vw,1.85rem);line-height:1.4;margin-top:34px;max-width:24ch;color:var(--ink)}
+.hero-statement em{color:var(--cyan);font-style:normal}
+
+.term{font-family:var(--mono);font-size:13.5px;color:var(--ink-dim);margin-top:30px;display:flex;align-items:center;gap:10px;min-height:22px}
+.term .pr{color:var(--green)}
+.term #typed{color:var(--ink)}
+.term .cur{width:9px;height:17px;background:var(--cyan);display:inline-block;animation:blink 1s steps(1) infinite;box-shadow:var(--glow)}
+@keyframes blink{50%{opacity:0}}
+
+.cta-row{display:flex;flex-wrap:wrap;gap:16px;margin-top:42px}
+.btn{position:relative;font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:16px 28px;border:1px solid var(--line-2);color:var(--ink);overflow:hidden;cursor:none;transition:color .3s,border-color .3s,transform .25s var(--ease);display:inline-flex;align-items:center;gap:10px}
+.btn::before{content:"";position:absolute;inset:0;background:var(--cyan);transform:translateX(-101%);transition:transform .4s var(--ease);z-index:-1}
+.btn:hover{color:#04121A;border-color:var(--cyan);transform:translateY(-2px)}
+.btn:hover::before{transform:translateX(0)}
+.btn.solid{background:var(--cyan);color:#04121A;border-color:var(--cyan)}
+.btn.solid::before{background:#fff}
+.btn.solid:hover{color:#04121A}
+
+/* hero hud */
+.hud{position:absolute;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase;z-index:2}
+.hud.br{bottom:34px;right:28px;text-align:right}
+.hud .hi{color:var(--cyan)}
+.hud .g{color:var(--green)}
+
+.scrollcue{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:2;font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--ink-faint);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px}
+.scrollcue i{width:1px;height:40px;background:linear-gradient(var(--cyan),transparent);animation:cue 2s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}50.1%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ============================================================
+   MARQUEE
+   ============================================================ */
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0;overflow:hidden;white-space:nowrap;background:var(--void-2)}
+.marquee .track{display:inline-flex;gap:46px;animation:scroll 32s linear infinite;font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:.02em;color:var(--ink-faint)}
+.marquee .track span{display:inline-flex;align-items:center;gap:46px}
+.marquee .track b{color:var(--cyan);font-weight:600}
+.marquee .dotsep{color:var(--cyan)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* ============================================================
+   ABOUT
+   ============================================================ */
+.about-grid{display:grid;grid-template-columns:0.85fr 1.15fr;gap:60px;align-items:start;margin-top:60px}
+
+/* Portrait container */
+.portrait{position:relative;aspect-ratio:4/5;border:1px solid var(--line-2);background:linear-gradient(160deg,var(--panel-2),var(--panel));overflow:hidden;animation:portBorderGlow 4s ease-in-out infinite alternate}
+@keyframes portBorderGlow{
+  from{border-color:rgba(39,231,255,.18);}
+  to{border-color:rgba(39,231,255,.42);box-shadow:0 0 28px rgba(39,231,255,.07);}
+}
+
+/* Subtle hex grid behind the identity badge */
+.portrait::before{
+  content:"";position:absolute;inset:0;z-index:0;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg width='56' height='50' viewBox='0 0 56 50' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M28 2 L54 16 L54 34 L28 48 L2 34 L2 16Z' fill='none' stroke='%2327E7FF' stroke-width='1'/%3E%3C/svg%3E");
+  background-size:56px 50px;
+}
+
+/* Portrait identity card */
+.ph{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
+
+.ph-scan-line{
+  position:absolute;left:0;right:0;height:1.5px;top:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(39,231,255,.72) 50%,transparent 100%);
+  box-shadow:0 0 7px rgba(39,231,255,.4);
+  animation:portraitScan 7s ease-in-out 2.5s infinite;
+  opacity:0;pointer-events:none;
+}
+@keyframes portraitScan{
+  0%{top:2%;opacity:0}
+  7%{opacity:1}
+  93%{opacity:1}
+  100%{top:98%;opacity:0}
+}
+
+/* Shield SVG */
+.ph-svg{
+  width:78%;max-width:210px;
+  animation:shieldFloat 5s ease-in-out infinite;
+  position:relative;z-index:2;
+}
+@keyframes shieldFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+.ph-shield-outer{
+  stroke-width:1.2;
+  animation:shieldPulse 3.5s ease-in-out infinite alternate;
+}
+@keyframes shieldPulse{
+  from{stroke:rgba(39,231,255,.28);}
+  to{stroke:rgba(39,231,255,.68);filter:drop-shadow(0 0 5px rgba(39,231,255,.3));}
+}
+.ph-shield-inner{stroke:rgba(39,231,255,.14);stroke-width:.7;fill:rgba(39,231,255,.012)}
+.ph-node{
+  animation:nodeIn .4s cubic-bezier(.2,.7,.2,1) var(--d,0s) both;
+  transform-box:fill-box;transform-origin:center;
+}
+@keyframes nodeIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.ph-trace{
+  stroke:rgba(39,231,255,.25);stroke-width:.8;
+  stroke-dasharray:var(--len,30);stroke-dashoffset:var(--len,30);
+  animation:traceDraw .5s ease-out var(--d,1s) both;
+}
+@keyframes traceDraw{to{stroke-dashoffset:0}}
+
+/* Portrait corners + scan overlay */
+.portrait .scan-overlay{position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(transparent 0,transparent 3px,rgba(39,231,255,.04) 4px);pointer-events:none}
+.portrait .pc{position:absolute;width:16px;height:16px;border-color:var(--cyan);z-index:3}
+.portrait .pc.a{top:10px;left:10px;border-top:1px solid;border-left:1px solid}
+.portrait .pc.b{top:10px;right:10px;border-top:1px solid;border-right:1px solid}
+.portrait .pc.c{bottom:10px;left:10px;border-bottom:1px solid;border-left:1px solid}
+.portrait .pc.d{bottom:10px;right:10px;border-bottom:1px solid;border-right:1px solid}
+.portrait .tag{position:absolute;left:14px;bottom:14px;z-index:4;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--green);text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+
+/* About body */
+.about-body p{color:var(--ink-dim);margin-bottom:22px;font-size:1.08rem}
+.about-body p strong{color:var(--ink);font-weight:600}
+.about-body .lead{color:var(--ink);font-size:1.22rem;line-height:1.5;font-weight:500}
+
+.vitals{margin-top:30px;border:1px solid var(--line);background:var(--panel)}
+.vitals .row{display:flex;justify-content:space-between;align-items:center;padding:15px 22px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13px}
+.vitals .row:last-child{border-bottom:none}
+.vitals .k{color:var(--ink-faint);letter-spacing:.16em;text-transform:uppercase;font-size:11px}
+.vitals .v{color:var(--ink)}
+.vitals .v.green{color:var(--green);display:flex;align-items:center;gap:8px}
+
+/* ============================================================
+   CAPABILITIES
+   ============================================================ */
+.cap-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:60px}
+.cap{position:relative;border:1px solid var(--line);background:var(--panel);padding:38px;overflow:hidden;transition:border-color .35s,transform .35s var(--ease),background .35s}
+.cap::after{content:"";position:absolute;top:0;left:0;width:100%;height:1px;background:linear-gradient(90deg,var(--cyan),transparent);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.cap:hover{border-color:var(--line-2);transform:translateY(-4px);background:var(--panel-2)}
+.cap:hover::after{transform:scaleX(1)}
+.cap.feature{grid-column:1 / -1;display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
+.cap .ico{width:54px;height:54px;border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;margin-bottom:24px;flex:none}
+.cap.feature .ico{width:84px;height:84px;margin-bottom:0}
+.cap .ico svg{width:26px;height:26px;stroke:var(--cyan);fill:none;stroke-width:1.4}
+.cap.feature .ico svg{width:40px;height:40px}
+.cap .num{position:absolute;top:24px;right:28px;font-family:var(--mono);font-size:12px;color:var(--ink-faint)}
+.cap h3{font-family:var(--display);font-weight:600;font-size:1.4rem;margin-bottom:14px;letter-spacing:-.01em}
+.cap.feature h3{font-size:1.9rem}
+.cap p{color:var(--ink-dim);font-size:1.02rem;margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--ink-dim);border:1px solid var(--line);padding:6px 12px;transition:border-color .25s,color .25s}
+.cap:hover .chip{border-color:rgba(39,231,255,.22)}
+.chip.hot{color:var(--cyan);border-color:rgba(39,231,255,.35)}
+
+/* ============================================================
+   OPERATIONS LOG
+   ============================================================ */
+.log{margin-top:60px;border-left:1px solid var(--line);position:relative}
+.log .entry{position:relative;padding:0 0 56px 40px}
+.log .entry:last-child{padding-bottom:0}
+.log .entry::before{content:"";position:absolute;left:-5px;top:6px;width:9px;height:9px;background:var(--void);border:1px solid var(--cyan);box-shadow:var(--glow);transform:rotate(45deg)}
+.log .entry::after{content:"";position:absolute;left:-1px;top:6px;width:1px;height:0;background:var(--cyan);transition:height .8s var(--ease)}
+.log .entry.in::after{height:calc(100% - 6px)}
+.log .meta{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--ink-faint);text-transform:uppercase;display:flex;gap:16px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.log .meta .st{color:var(--green)}
+.log .meta .st.amb{color:var(--amber)}
+.log h4{font-family:var(--display);font-weight:600;font-size:1.45rem;margin-bottom:10px;letter-spacing:-.01em}
+.log p{color:var(--ink-dim);max-width:62ch}
+
+/* ============================================================
+   DEPLOYMENTS (projects)
+   ============================================================ */
+.proj{margin-top:30px;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden;transition:border-color .4s}
+.proj:hover{border-color:var(--line-2)}
+
+.proj-in{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.proj .left{padding:52px}
+.proj .right{padding:52px;border-left:1px solid var(--line);background:linear-gradient(150deg,var(--panel-2),var(--panel))}
+.proj-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.proj-name{font-family:var(--display);font-weight:700;font-size:2.3rem;letter-spacing:-.01em}
+.status{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid var(--line)}
+.status.live{color:var(--green);border-color:rgba(77,240,164,.35)}
+.status.nda{color:var(--amber);border-color:rgba(255,192,98,.35)}
+.proj .domain{font-family:var(--mono);font-size:13px;color:var(--cyan);letter-spacing:.06em;margin-bottom:24px}
+.proj p{color:var(--ink-dim);font-size:1.06rem;margin-bottom:26px}
+.proj .feat-list{list-style:none;display:grid;gap:13px;margin-bottom:30px}
+.proj .feat-list li{display:flex;gap:12px;align-items:flex-start;font-size:.98rem;color:var(--ink)}
+.proj .feat-list li svg{width:16px;height:16px;stroke:var(--cyan);fill:none;stroke-width:1.6;flex:none;margin-top:4px}
+.proj .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:30px}
+.proj .metrics div{padding:22px 18px;border-right:1px solid var(--line)}
+.proj .metrics div:last-child{border-right:none}
+.proj .metrics .big{font-family:var(--display);font-weight:700;font-size:1.7rem;color:var(--cyan)}
+.proj .metrics .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase;margin-top:6px}
+
+/* NDA project specific */
+.proj-nda-name{font-size:1.8rem;color:var(--ink-faint)}
+.nda-lock{
+  display:flex;align-items:flex-start;gap:12px;
+  margin-top:24px;padding:16px 18px;
+  border:1px solid var(--line);
+  background:rgba(255,192,98,.03);
+  font-family:var(--mono);font-size:12px;
+  color:var(--ink-faint);letter-spacing:.04em;line-height:1.5;
+}
+.nda-lock svg{width:14px;height:14px;flex:none;stroke:var(--amber);fill:none;stroke-width:1.4;margin-top:2px}
+.nda-redacted{
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  color:var(--ink-faint);margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;
+}
+.nda-redacted span{display:inline-block;background:var(--ink-faint);color:transparent;border-radius:2px;user-select:none}
+
+/* ============================================================
+   TELEMETRY (stats)
+   ============================================================ */
+.telem{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:60px;border:1px solid var(--line);background:var(--panel)}
+.telem .cell{padding:50px 36px;border-right:1px solid var(--line);position:relative}
+.telem .cell:last-child{border-right:none}
+.telem .cell::before{content:"";position:absolute;top:0;left:0;width:30px;height:1px;background:var(--cyan);box-shadow:var(--glow)}
+.telem .stat{font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,4vw,3.4rem);color:var(--ink);line-height:1}
+.telem .stat .sfx{color:var(--cyan)}
+.telem .slbl{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase;margin-top:16px}
+
+/* ============================================================
+   CONTACT
+   ============================================================ */
+#contact{background:var(--void-2);border-top:1px solid var(--line)}
+.contact-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:70px;align-items:start;margin-top:54px}
+.contact-info .big-q{font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,3.4vw,2.6rem);line-height:1.12;letter-spacing:-.01em;margin-bottom:22px}
+.contact-info .big-q em{color:var(--cyan);font-style:normal}
+.contact-info p{color:var(--ink-dim);margin-bottom:30px;max-width:48ch}
+.svc-list{display:grid;gap:0;border-top:1px solid var(--line)}
+.svc-list .s{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13px;color:var(--ink-dim);letter-spacing:.04em}
+.svc-dot{color:var(--cyan);font-size:18px;line-height:1;flex:none}
+
+.form{border:1px solid var(--line-2);background:var(--panel);padding:42px;position:relative}
+.form .fhead{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:30px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
+.form .fhead .g{color:var(--green);display:flex;align-items:center;gap:7px}
+.field{margin-bottom:24px}
+.field label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:10px}
+.field label .req{color:var(--cyan)}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--void);border:1px solid var(--line);color:var(--ink);
+  font-family:var(--body);font-size:15px;padding:14px 16px;transition:border-color .25s,box-shadow .25s;cursor:none;
+}
+.field textarea{resize:vertical;min-height:120px;font-family:var(--body)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(39,231,255,.08)}
+.field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2327E7FF' stroke-width='1.6'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+.field select option{background:var(--void)}
+.form .btn{width:100%;justify-content:center;margin-top:6px}
+.form-status{display:none;text-align:center;padding:40px 20px;font-family:var(--mono)}
+.form-status.show{display:block}
+.form-status .ico{width:60px;height:60px;border:1px solid var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 22px}
+.form-status .ico svg{width:26px;height:26px;stroke:var(--green);fill:none;stroke-width:2}
+.form-status h4{font-family:var(--display);color:var(--green);font-size:1.5rem;margin-bottom:12px;letter-spacing:.04em}
+.form-status p{color:var(--ink-dim);font-size:14px}
+.form-status.err .ico{border-color:var(--red)}
+.form-status.err .ico svg{stroke:var(--red)}
+.form-status.err h4{color:var(--red)}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer{border-top:1px solid var(--line);padding:50px 0 40px;background:var(--void)}
+.foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px}
+.foot .l{display:flex;align-items:center;gap:14px;font-family:var(--display);font-weight:700;letter-spacing:.04em}
+.foot .l .mark{width:26px;height:26px}
+.foot .l .mark path,.foot .l .mark polygon{stroke:var(--cyan)}
+.foot .cp{font-family:var(--mono);font-size:12px;color:var(--ink-faint);letter-spacing:.06em}
+.totop{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--ink-dim);text-transform:uppercase;cursor:none;border:1px solid var(--line);padding:10px 16px;transition:border-color .25s,color .25s}
+.totop:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:980px){
+  .about-grid{grid-template-columns:1fr;gap:40px}
+  .portrait{max-width:360px}
+  .cap-grid{grid-template-columns:1fr}
+  .cap.feature{grid-template-columns:1fr;gap:24px}
+  .cap.feature .ico{width:64px;height:64px}
+  .proj-in{grid-template-columns:1fr}
+  .proj .right{border-left:none;border-top:1px solid var(--line)}
+  .telem{grid-template-columns:repeat(2,1fr)}
+  .telem .cell:nth-child(2){border-right:none}
+  .telem .cell:nth-child(1),.telem .cell:nth-child(2){border-bottom:1px solid var(--line)}
+  .contact-grid{grid-template-columns:1fr;gap:44px}
+}
+@media (max-width:720px){
+  body{font-size:16px}
+  section{padding:84px 0}
+  .wrap{padding:0 20px}
+  .nav-links{display:none}
+  .nav-status{display:none}
+  .burger{display:flex}
+  .hud,.scrollcue{display:none}
+  .proj .left,.proj .right{padding:34px 26px}
+  .proj .metrics .big{font-size:1.35rem}
+  .form{padding:28px 22px}
+  .telem{grid-template-columns:1fr}
+  .telem .cell{border-right:none;border-bottom:1px solid var(--line)}
+  .telem .cell:last-child{border-bottom:none}
+  .foot{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+  body{cursor:auto}
+  .cur-dot,.cur-ring{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- OVERLAYS -->
+<div class="fx-vignette"></div>
+<div class="fx-scan"></div>
+<div class="fx-grain"></div>
+
+<!-- CURSOR -->
+<div class="cur-ring" id="curRing"></div>
+<div class="cur-dot" id="curDot"></div>
+
+<!-- BOOT -->
+<div id="boot">
+  <div class="boot-wrap">
+    <div class="boot-id">// mhs &nbsp;&middot;&nbsp; portfolio</div>
+    <div class="boot-bar"><i id="bootFill"></i></div>
+    <div class="boot-line" id="bootLine">loading...</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<header id="header">
+  <div class="wrap">
+    <nav class="nav">
+      <a href="#hero" class="brand" aria-label="Home">
+        <svg class="mark" viewBox="0 0 40 40" fill="none"><polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke-width="1.4"/><path d="M14 26V14l6 7 6-7v12" stroke-width="1.6"/></svg>
+        HARIS<b>.</b>SULTAN
+      </a>
+      <div class="nav-links">
+        <a href="#about">Profile</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#operations">Operations</a>
+        <a href="#deployments">Deployments</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="nav-status"><span class="dot"></span> Available for work</div>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </nav>
+  </div>
+</header>
+
+<!-- MOBILE MENU -->
+<div id="mobileMenu">
+  <a href="#about">Profile</a>
+  <a href="#capabilities">Capabilities</a>
+  <a href="#operations">Operations</a>
+  <a href="#deployments">Deployments</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div id="term-bg" aria-hidden="true">
+    <div class="tb-hd">
+      <span class="tb-btn" style="background:#FF5F57"></span>
+      <span class="tb-btn" style="background:#FEBC2E"></span>
+      <span class="tb-btn" style="background:#28C840"></span>
+      <span class="tb-ttl">haris@kali: ~</span>
+    </div>
+    <div id="tb-out"></div>
+  </div>
+  <div class="hero-grid-bg"></div>
+
+  <div class="hud br"><span id="clock" class="hi">00:00:00</span>&nbsp;UTC<br>haris.sultan</div>
+
+  <div class="wrap hero-inner">
+    <div class="hero-top"><span class="ln"></span> Security Engineer // AI Systems Builder</div>
+
+    <h1 class="glitch" data-text="MUHAMMAD HARIS"><span class="l1">MUHAMMAD HARIS</span><br><span class="l2">SULTAN</span></h1>
+
+    <p class="hero-statement">I break systems to secure them, then build autonomous systems that run without me.</p>
+
+    <div class="term">
+      <span class="pr">root@haris:~$</span>
+      <span id="typed"></span><span class="cur"></span>
+    </div>
+
+    <div class="cta-row">
+      <a href="#deployments" class="btn solid">View Deployments <span>→</span></a>
+      <a href="#contact" class="btn">Request a Service <span>→</span></a>
+    </div>
+  </div>
+
+  <div class="scrollcue">Scroll<i></i></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>
+      Penetration Testing <b class="dotsep">/</b> Ethical Hacking <b class="dotsep">/</b> AI Agents <b class="dotsep">/</b> Chatbots <b class="dotsep">/</b> n8n Automation <b class="dotsep">/</b> Secure Code Review <b class="dotsep">/</b> QA Testing <b class="dotsep">/</b> Chrome Extensions <b class="dotsep">/</b> Web Apps <b class="dotsep">/</b>
+    </span>
+    <span>
+      Penetration Testing <b class="dotsep">/</b> Ethical Hacking <b class="dotsep">/</b> AI Agents <b class="dotsep">/</b> Chatbots <b class="dotsep">/</b> n8n Automation <b class="dotsep">/</b> Secure Code Review <b class="dotsep">/</b> QA Testing <b class="dotsep">/</b> Chrome Extensions <b class="dotsep">/</b> Web Apps <b class="dotsep">/</b>
+    </span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow">Profile</span></div>
+    <h2 class="s-title rv">Attacker mindset.<br>Builder discipline.</h2>
+
+    <div class="about-grid">
+
+      <!-- IDENTITY CARD (replaces portrait photo until you drop one in) -->
+      <div class="portrait rv">
+        <div class="ph">
+          <div class="ph-scan-line"></div>
+          <!-- MHS Shield SVG -->
+          <svg class="ph-svg" viewBox="0 0 240 280" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MHS identity">
+            <!-- Outer shield -->
+            <path class="ph-shield-outer"
+                  d="M120 10 L208 46 L208 148 C208 208 164 243 120 263 C76 243 32 208 32 148 L32 46 Z"/>
+            <!-- Inner shield -->
+            <path class="ph-shield-inner"
+                  d="M120 24 L196 56 L196 148 C196 200 157 230 120 248 C83 230 44 200 44 148 L44 56 Z"/>
+            <!-- Vertex nodes -->
+            <circle class="ph-node" style="--d:.25s" cx="120" cy="10" r="3.2" fill="rgba(39,231,255,.72)"/>
+            <circle class="ph-node" style="--d:.45s" cx="208" cy="46" r="2.4" fill="rgba(39,231,255,.42)"/>
+            <circle class="ph-node" style="--d:.45s" cx="32" cy="46" r="2.4" fill="rgba(39,231,255,.42)"/>
+            <!-- Circuit trace – top left -->
+            <line class="ph-trace" style="--d:.9s;--len:22" x1="44" y1="90" x2="66" y2="90"/>
+            <line class="ph-trace" style="--d:1.05s;--len:12" x1="66" y1="90" x2="66" y2="102"/>
+            <circle cx="66" cy="102" r="2" fill="none" stroke="rgba(39,231,255,.28)" stroke-width=".8"/>
+            <!-- Circuit trace – top right -->
+            <line class="ph-trace" style="--d:.9s;--len:22" x1="196" y1="90" x2="174" y2="90"/>
+            <line class="ph-trace" style="--d:1.05s;--len:12" x1="174" y1="90" x2="174" y2="102"/>
+            <circle cx="174" cy="102" r="2" fill="none" stroke="rgba(39,231,255,.28)" stroke-width=".8"/>
+            <!-- M·H·S initials -->
+            <text x="120" y="118"
+                  font-family="'Chakra Petch',sans-serif" font-weight="700" font-size="40"
+                  fill="#27E7FF" text-anchor="middle" letter-spacing="10"
+                  style="filter:drop-shadow(0 0 10px rgba(39,231,255,.55))">MHS</text>
+            <!-- Separator rule (two-tone) -->
+            <line x1="58" y1="131" x2="182" y2="131" stroke="rgba(39,231,255,.12)" stroke-width=".8"/>
+            <line x1="58" y1="131" x2="80" y2="131" stroke="rgba(39,231,255,.55)" stroke-width=".8"/>
+            <line x1="160" y1="131" x2="182" y2="131" stroke="rgba(39,231,255,.55)" stroke-width=".8"/>
+            <!-- Full name -->
+            <text x="120" y="150"
+                  font-family="'Chakra Petch',sans-serif" font-weight="600" font-size="11"
+                  fill="#EAF1FA" text-anchor="middle" letter-spacing="4">HARIS SULTAN</text>
+            <!-- Hex signature -->
+            <text x="120" y="168"
+                  font-family="'JetBrains Mono',monospace" font-size="9"
+                  fill="rgba(39,231,255,.45)" text-anchor="middle" letter-spacing="2.5">4D &middot; 48 &middot; 53</text>
+            <!-- Role chip — left -->
+            <rect x="40" y="180" width="70" height="19" rx="2"
+                  fill="none" stroke="rgba(39,231,255,.18)" stroke-width=".8"/>
+            <text x="75" y="193"
+                  font-family="'JetBrains Mono',monospace" font-size="8"
+                  fill="rgba(139,149,171,.85)" text-anchor="middle" letter-spacing="1.5">SECURITY</text>
+            <!-- Role chip — right -->
+            <rect x="130" y="180" width="70" height="19" rx="2"
+                  fill="none" stroke="rgba(39,231,255,.18)" stroke-width=".8"/>
+            <text x="165" y="193"
+                  font-family="'JetBrains Mono',monospace" font-size="8"
+                  fill="rgba(139,149,171,.85)" text-anchor="middle" letter-spacing="1.5">AI BUILDER</text>
+            <!-- Bottom accent -->
+            <line x1="104" y1="212" x2="136" y2="212" stroke="rgba(39,231,255,.25)" stroke-width="1"/>
+            <circle cx="104" cy="212" r="2" fill="rgba(39,231,255,.38)"/>
+            <circle cx="136" cy="212" r="2" fill="rgba(39,231,255,.38)"/>
+          </svg>
+        </div>
+        <div class="scan-overlay"></div>
+        <span class="pc a"></span><span class="pc b"></span><span class="pc c"></span><span class="pc d"></span>
+        <div class="tag"><span class="dot"></span> sec · ai</div>
+      </div>
+
+      <div class="about-body rv">
+        <p class="lead">I operate where offensive security meets applied AI, and cybersecurity is the core of what I do.</p>
+        <p>I think like an attacker. I map the attack surface of a web application, find the weak points before someone else does, and close them through hands-on <strong>penetration testing</strong>, <strong>secure source code review</strong>, and <strong>QA testing</strong>. Findings come with clear, reproducible steps and real fixes, not just a list of warnings.</p>
+        <p>Alongside security, I design and ship <strong>AI systems that do real operational work</strong>. That ranges from voice agents that hold live phone calls to productivity tools that replace hours of manual effort. When off-the-shelf tooling falls short, I build my own, including custom Chrome extensions that automate the repetitive parts of my workflow.</p>
+
+        <div class="vitals">
+          <div class="row"><span class="k">Designation</span><span class="v">Security Engineer</span></div>
+          <div class="row"><span class="k">Primary Focus</span><span class="v">Offensive Security</span></div>
+          <div class="row"><span class="k">Secondary</span><span class="v">AI Systems &amp; Automation</span></div>
+          <div class="row"><span class="k">Deployment</span><span class="v">Remote // Global</span></div>
+          <div class="row"><span class="k">Status</span><span class="v green"><span class="dot"></span>Available for work</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAPABILITIES -->
+<section id="capabilities">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow">Capabilities</span></div>
+    <h2 class="s-title rv">What I work with.</h2>
+    <p class="s-sub rv">Security leads. Everything else is built on the same principle: understand the system deeply enough to control it.</p>
+
+    <div class="cap-grid">
+      <!-- FEATURED -->
+      <div class="cap feature rv">
+        <div class="ico">
+          <svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <div>
+          
+          <h3>Offensive Security &amp; Ethical Hacking</h3>
+          <p>Web application penetration testing, vulnerability assessment, and exploit research. I approach every target the way an attacker would, map the full attack surface, then report findings with reproducible steps and concrete remediation. The goal is simple: find it before they do, and make sure it stays closed.</p>
+          <div class="chips">
+            <span class="chip hot">Web App Pentesting</span>
+            <span class="chip hot">OWASP Top 10</span>
+            <span class="chip">Reconnaissance</span>
+            <span class="chip">Vulnerability Assessment</span>
+            <span class="chip">Secure Code Review</span>
+            <span class="chip">QA Testing</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cap rv">
+        
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/><circle cx="9" cy="11" r="1.3"/><circle cx="15" cy="11" r="1.3"/><path d="M9 14.5c1.8 1.2 4.2 1.2 6 0"/></svg></div>
+        <h3>AI Agents &amp; Chatbots</h3>
+        <p>Production AI that talks, decides, and acts. Voice agents that handle live calls, support chatbots that resolve issues, and autonomous workflows that finish real tasks with no human in the loop.</p>
+        <div class="chips"><span class="chip">LLMs</span><span class="chip">Voice AI</span><span class="chip">Conversational AI</span><span class="chip">Agentic Workflows</span></div>
+      </div>
+
+      <div class="cap rv">
+        
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M8 7l8 4M8 17l8-4"/></svg></div>
+        <h3>Workflow Automation</h3>
+        <p>End-to-end automation with n8n and custom code. I connect tools, trigger on events, and let the repetitive operational work run itself so nothing depends on someone remembering to do it.</p>
+        <div class="chips"><span class="chip">n8n</span><span class="chip">APIs</span><span class="chip">Webhooks</span><span class="chip">Integrations</span></div>
+      </div>
+
+      <div class="cap rv">
+        
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="M13 13h4v4h-4z" fill="none"/><circle cx="6.5" cy="7" r="0.6"/><circle cx="9" cy="7" r="0.6"/></svg></div>
+        <h3>Custom Chrome Extensions</h3>
+        <p>Browser extensions built from scratch to automate personal workflows and kill repetitive tasks. Built on Manifest V3 and the Chrome APIs, tuned to do one job and do it fast.</p>
+        <div class="chips"><span class="chip">JavaScript</span><span class="chip">Chrome APIs</span><span class="chip">Manifest V3</span><span class="chip">Automation</span></div>
+      </div>
+
+      <div class="cap rv">
+        
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M8 17l-4-5 4-5"/><path d="M16 7l4 5-4 5"/><path d="M13 5l-2 14"/></svg></div>
+        <h3>Web Application Development</h3>
+        <p>Fast, secure web applications built with a security-first mindset from the first commit to deployment. Clean frontends, solid backends, and no obvious doors left open.</p>
+        <div class="chips"><span class="chip">JavaScript</span><span class="chip">Frontend</span><span class="chip">Backend</span><span class="chip">Secure by Design</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OPERATIONS -->
+<section id="operations">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow">Operations</span></div>
+    <h2 class="s-title rv">What I actually do.</h2>
+
+    <div class="log">
+      <div class="entry rv">
+        <div class="meta"><span>Security</span></div>
+        <h4>Penetration Testing &amp; Vulnerability Research</h4>
+        <p>Hands-on web application security across the full assessment lifecycle. Reconnaissance, exploitation, secure source code review, and responsible disclosure, each finding documented with reproducible steps and clear remediation guidance.</p>
+      </div>
+      <div class="entry rv">
+        <div class="meta"><span>AI Systems</span></div>
+        <h4>Autonomous AI Systems</h4>
+        <p>Design and operation of production AI agents, including voice systems that handle live phone calls and chatbots that resolve customer issues from start to finish. Built to act, not just answer.</p>
+      </div>
+      <div class="entry rv">
+        <div class="meta"><span>Automation</span></div>
+        <h4>Workflow Automation Engineering</h4>
+        <p>Automation pipelines built with n8n and custom code that connect APIs, trigger on real events, and remove manual operational lift across repetitive business processes.</p>
+      </div>
+      <div class="entry rv">
+        <div class="meta"><span>Tooling</span></div>
+        <h4>Custom Tooling &amp; Chrome Extensions</h4>
+        <p>Designed and shipped personal Chrome extensions that automate repetitive browser workflows and speed up daily operations, built directly on the Chrome extension platform.</p>
+      </div>
+      <div class="entry rv">
+        <div class="meta"><span>Quality</span></div>
+        <h4>QA &amp; Secure Source Code Review</h4>
+        <p>Manual and automated testing combined with source-level review to catch functional bugs and security flaws before they ever reach production.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPLOYMENTS -->
+<section id="deployments">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow">Deployments</span></div>
+    <h2 class="s-title rv">Shipped, not theoretical.</h2>
+    <p class="s-sub rv">Live work and active engagements. This is what the skills look like in production.</p>
+
+    <!-- SwiftRoute -->
+    <div class="proj rv">
+      <div class="proj-in">
+        <div class="left">
+          <div class="proj-head">
+            <div class="proj-name">SwiftRoute</div>
+            <span class="status live"><span class="dot"></span>Live</span>
+          </div>
+          <div class="domain">swiftroute.us</div>
+          <p>An AI-powered dispatching system that runs a trucking operation autonomously. SwiftRoute calls brokers and negotiates rates with a custom voice profile, pulls and matches loads from load boards, runs two-way SMS with drivers, makes scheduled check calls, generates and chases invoices, and tracks profitability per load, driver, and lane. Around the clock, with no human required.</p>
+          <a href="https://swiftroute.us" target="_blank" rel="noopener" class="btn solid">Visit SwiftRoute <span>→</span></a>
+        </div>
+        <div class="right">
+          <ul class="feat-list">
+            <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Voice agent that calls brokers and negotiates rates</li>
+            <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Load matching from load boards by lane and equipment</li>
+            <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Two-way driver SMS for status and ETA</li>
+            <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Automated check calls on schedule</li>
+            <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Invoicing with persistent follow-up on receivables</li>
+            <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Real-time revenue tracking per load and driver</li>
+          </ul>
+          <div class="metrics">
+            <div><div class="big">99.97<span style="font-size:1rem">%</span></div><div class="lbl">Uptime</div></div>
+            <div><div class="big">6</div><div class="lbl">Core Functions</div></div>
+            <div><div class="big">24/7</div><div class="lbl">Autonomous</div></div>
+          </div>
+          <div class="chips">
+            <span class="chip hot">Voice AI</span><span class="chip hot">Autonomous Agents</span><span class="chip">Load Matching</span><span class="chip">Driver SMS</span><span class="chip">Automated Invoicing</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Classified / NDA Engagement -->
+    <div class="proj rv" style="margin-top:30px">
+      
+      <div class="proj-in">
+        <div class="left">
+          <div class="proj-head">
+            <div class="proj-name proj-nda-name">Private Engagement</div>
+            <span class="status nda"><span class="dot" style="background:var(--amber);box-shadow:0 0 10px var(--amber)"></span>NDA</span>
+          </div>
+          <div class="domain" style="color:var(--ink-faint)">Fintech Platform &mdash; Confidential</div>
+          <p>Full-scope web application penetration test, source code security review, and threat modeling for a financial services platform. Every finding documented with a reproducible proof-of-concept and a verified fix. Details withheld under NDA.</p>
+          <div class="nda-lock">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Client confidentiality applies. Reference available on request.
+          </div>
+        </div>
+        <div class="right">
+          <ul class="feat-list">
+            <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Web app pentest &mdash; full scope, authenticated &amp; unauthenticated</li>
+            <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Source code review across the entire codebase</li>
+            <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Threat modeling and attack surface analysis</li>
+            <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Vulnerability report with reproducible proof-of-concepts</li>
+            <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Remediation guidance and post-fix verification</li>
+          </ul>
+          <div class="metrics">
+            <div><div class="big" style="font-size:1.3rem;padding-top:4px">FULL</div><div class="lbl">Scope</div></div>
+            <div><div class="big">5</div><div class="lbl">Deliverables</div></div>
+            <div><div class="big" style="color:var(--amber)">NDA</div><div class="lbl">Confidential</div></div>
+          </div>
+          <div class="chips">
+            <span class="chip hot">Web App Pentesting</span><span class="chip">OWASP Top 10</span><span class="chip">Code Review</span><span class="chip">Fintech</span><span class="chip">Threat Modeling</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TELEMETRY -->
+<section id="telemetry" style="padding-top:0">
+  <div class="wrap">
+    <div class="telem">
+      <div class="cell rv"><div class="stat" data-count="2">0</div><div class="slbl">Products Shipped</div></div>
+      <div class="cell rv"><div class="stat" data-count="40" data-suffix="+">0</div><div class="slbl">Vulnerabilities Found</div></div>
+      <div class="cell rv"><div class="stat" data-count="6">0</div><div class="slbl">AI Functions Live</div></div>
+      <div class="cell rv"><div class="stat" data-count="99.97" data-suffix="%">0</div><div class="slbl">Deployment Uptime</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow">Contact</span></div>
+    <h2 class="s-title rv">Need something <em style="color:var(--cyan);font-style:normal">secured</em> or <em style="color:var(--cyan);font-style:normal">built</em>?</h2>
+
+    <div class="contact-grid">
+      <div class="contact-info rv">
+        <p class="big-q">Tell me what you need. I'll tell you if I'm the right person.</p>
+        <p>A security assessment, an AI agent, an automation, or a custom tool. Every request is reviewed personally, and you'll get a reply.</p>
+        <div class="svc-list">
+          <div class="s"><span class="svc-dot">·</span> Penetration Testing &amp; Security Audits</div>
+          <div class="s"><span class="svc-dot">·</span> Secure Code Review &amp; QA Testing</div>
+          <div class="s"><span class="svc-dot">·</span> AI Agents &amp; Chatbots</div>
+          <div class="s"><span class="svc-dot">·</span> Workflow Automation with n8n</div>
+          <div class="s"><span class="svc-dot">·</span> Custom Chrome Extensions</div>
+          <div class="s"><span class="svc-dot">·</span> Web Application Development</div>
+        </div>
+      </div>
+
+      <div class="rv">
+        <form class="form" id="contactForm" action="https://formspree.io/f/mvznpnjg" method="POST">
+          <div class="fhead"><span>// new inquiry</span><span class="g"><span class="dot"></span>accepting</span></div>
+
+          <div class="field">
+            <label for="name">Name <span class="req">*</span></label>
+            <input type="text" id="name" name="name" required autocomplete="name" placeholder="Your full name" />
+          </div>
+          <div class="field">
+            <label for="email">Email <span class="req">*</span></label>
+            <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@company.com" />
+          </div>
+          <div class="field">
+            <label for="service">Service Required</label>
+            <select id="service" name="service">
+              <option>Penetration Testing / Security Audit</option>
+              <option>Secure Code Review / QA Testing</option>
+              <option>AI Agent or Chatbot</option>
+              <option>Workflow Automation (n8n)</option>
+              <option>Custom Chrome Extension</option>
+              <option>Web Application Development</option>
+              <option>Other / Not sure yet</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="message">Brief <span class="req">*</span></label>
+            <textarea id="message" name="message" required placeholder="What do you need, and what are you trying to achieve?"></textarea>
+          </div>
+          <button type="submit" class="btn solid">Send Request <span>→</span></button>
+        </form>
+
+        <div class="form-status" id="formStatus">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <h4>Request Received</h4>
+          <p>Your message was received. You'll hear back personally. Check your inbox, including spam.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap foot">
+    <div class="l">
+      <svg class="mark" viewBox="0 0 40 40" fill="none"><polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke-width="1.4"/><path d="M14 26V14l6 7 6-7v12" stroke-width="1.6"/></svg>
+      Muhammad Haris Sultan
+    </div>
+    <div class="cp">&copy; 2026 &nbsp;//&nbsp; Security Engineer &amp; AI Systems Builder</div>
+    <a href="#hero" class="totop">Back to top ↑</a>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   BOOT SEQUENCE
+   ============================================================ */
+(function(){
+  var lines=[
+    "// haris.sultan &mdash; portfolio",
+    "security &rarr; pentesting &middot; code review &middot; QA",
+    "ai &rarr; agents &middot; automation &middot; shipped",
+    "projects &rarr; swiftroute &nbsp;<span class='ok'>live</span>",
+    "<b>ready.</b>"
+  ];
+  var el=document.getElementById('bootLine');
+  var fill=document.getElementById('bootFill');
+  var boot=document.getElementById('boot');
+  var i=0;
+  function step(){
+    if(i<lines.length){
+      el.innerHTML=lines[i];
+      fill.style.transition="width .35s ease";
+      fill.style.width=Math.round(((i+1)/lines.length)*100)+"%";
+      i++;
+      setTimeout(step, i===lines.length?520:300);
+    }else{
+      boot.classList.add('done');
+      document.body.style.overflow="";
+      startTyped();
+    }
+  }
+  document.body.style.overflow="hidden";
+  setTimeout(step,360);
+})();
+
+/* ============================================================
+   LIVE UTC CLOCK
+   ============================================================ */
+(function(){
+  var c=document.getElementById('clock');
+  if(!c)return;
+  function t(){
+    var d=new Date();
+    var p=function(n){return String(n).padStart(2,'0')};
+    c.textContent=p(d.getUTCHours())+":"+p(d.getUTCMinutes())+":"+p(d.getUTCSeconds());
+  }
+  t();setInterval(t,1000);
+})();
+
+/* ============================================================
+   TERMINAL TYPED LINE
+   ============================================================ */
+var typedStarted=false;
+function startTyped(){
+  if(typedStarted)return; typedStarted=true;
+  var phrases=[
+    "scanning attack surface...",
+    "deploying autonomous agent...",
+    "patching vulnerability...",
+    "reviewing source for flaws...",
+    "shipping to production."
+  ];
+  var out=document.getElementById('typed');
+  var pi=0,ci=0,del=false;
+  function loop(){
+    var cur=phrases[pi];
+    if(!del){
+      out.textContent=cur.slice(0,++ci);
+      if(ci===cur.length){del=true;return setTimeout(loop,1400);}
+    }else{
+      out.textContent=cur.slice(0,--ci);
+      if(ci===0){del=false;pi=(pi+1)%phrases.length;}
+    }
+    setTimeout(loop,del?32:58);
+  }
+  loop();
+}
+
+/* ============================================================
+   LIVE TERMINAL ANIMATION
+   ============================================================ */
+(function(){
+  var out = document.getElementById('tb-out');
+  if(!out) return;
+  if(window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+
+  var lines = [
+    {t:'cmd', s:'nmap -sV --script vuln 10.10.14.0/24'},
+    {t:'out', s:'Starting Nmap 7.95 ( https://nmap.org )'},
+    {t:'ok',  s:'[+] 10.10.14.22:443  open  https'},
+    {t:'ok',  s:'[+] CVE-2024-3094 \u2014 possible RCE vector'},
+    {t:'gap', s:''},
+    {t:'cmd', s:'python3 recon.py --target app.swiftroute.us'},
+    {t:'out', s:'[*] Crawling endpoints...'},
+    {t:'ok',  s:'[+] /api/users        401  \u2014 auth bypass?'},
+    {t:'ok',  s:'[+] /admin/panel      200 OK'},
+    {t:'wrn', s:'[!] Missing Content-Security-Policy'},
+    {t:'gap', s:''},
+    {t:'cmd', s:'curl -s https://api.swiftroute.us/health | jq .'},
+    {t:'ok',  s:'{ "status": "ok", "uptime": 99.97 }'},
+    {t:'gap', s:''},
+    {t:'cmd', s:'git commit -m "fix: patch IDOR in invoice endpoint"'},
+    {t:'ok',  s:'[main a3f2c9b] fix: patch IDOR in invoice endpoint'},
+    {t:'out', s:' 1 file changed, 4 insertions(+), 2 deletions(-)'},
+    {t:'gap', s:''},
+    {t:'cmd', s:'./run-agent.sh --mode=voice --model=claude'},
+    {t:'out', s:'[*] Agent initializing...'},
+    {t:'ok',  s:'[+] Outbound call handler    active'},
+    {t:'ok',  s:'[+] Load board connector     ready'},
+    {t:'ok',  s:'[+] Driver SMS relay         active'},
+    {t:'gap', s:''},
+    {t:'cmd', s:'nikto -h https://fintech-app.internal'},
+    {t:'ok',  s:'[+] /uploads/  \u2014 directory listing enabled'},
+    {t:'wrn', s:'[!] X-Frame-Options header not set'},
+    {t:'gap', s:''},
+    {t:'cmd', s:'grep -i CRITICAL vuln-report.md'},
+    {t:'err', s:'CVE-2025-1892  SSRF via webhook callback URL'},
+    {t:'gap', s:''},
+    {t:'cmd', s:'python3 exploit.py --target 10.10.14.22 --port 443'},
+    {t:'out', s:'[*] Sending payload...'},
+    {t:'ok',  s:'[+] Shell established \u2014 uid=0(root)'},
+    {t:'gap', s:''}
+  ];
+
+  var idx = 0;
+  var MAX = 14;
+  var curEl = null;
+
+  function next() {
+    var line = lines[idx % lines.length];
+    idx++;
+
+    /* remove old cursor */
+    if(curEl) { var c = curEl.querySelector('.tb-cur'); if(c) c.remove(); }
+
+    var p = document.createElement('p');
+    p.className = 'tbl' + (line.t !== 'gap' ? ' ' + line.t : '');
+    p.style.cssText = 'opacity:0;transition:opacity .18s';
+    if(line.t === 'gap') { p.innerHTML = '&nbsp;'; }
+    else { p.textContent = line.s; }
+
+    /* add blinking cursor to last non-gap line */
+    if(line.t !== 'gap') {
+      var cur = document.createElement('span');
+      cur.className = 'tb-cur';
+      p.appendChild(cur);
+      curEl = p;
+    }
+
+    out.appendChild(p);
+
+    /* trim old lines */
+    var all = out.querySelectorAll('p');
+    if(all.length > MAX) { all[0].remove(); }
+
+    requestAnimationFrame(function(){ p.style.opacity = '1'; });
+
+    /* delay: commands linger longer, output is fast */
+    var delay = line.t === 'gap' ? 180
+              : line.t === 'cmd' ? 820
+              : 360;
+    setTimeout(next, delay);
+  }
+
+  /* stagger the first line slightly after boot */
+  setTimeout(next, 1800);
+})();
+
+/* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+(function(){
+  if(window.matchMedia('(hover:none)').matches)return;
+  var dot=document.getElementById('curDot'),ring=document.getElementById('curRing');
+  var rx=0,ry=0,mx=0,my=0;
+  window.addEventListener('mousemove',function(e){
+    mx=e.clientX;my=e.clientY;
+    dot.style.transform='translate('+mx+'px,'+my+'px) translate(-50%,-50%)';
+  });
+  function follow(){
+    rx+=(mx-rx)*.18;ry+=(my-ry)*.18;
+    ring.style.transform='translate('+rx+'px,'+ry+'px) translate(-50%,-50%)';
+    requestAnimationFrame(follow);
+  }
+  follow();
+  var hot='a,button,input,select,textarea,.cap,.proj,.chip,.totop';
+  document.addEventListener('mouseover',function(e){if(e.target.closest(hot))ring.classList.add('hot');});
+  document.addEventListener('mouseout',function(e){if(e.target.closest(hot))ring.classList.remove('hot');});
+})();
+
+/* ============================================================
+   REVEAL ON SCROLL + COUNTERS + TIMELINE
+   ============================================================ */
+(function(){
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        en.target.classList.add('in');
+        if(en.target.classList.contains('cell')){
+          var stat=en.target.querySelector('.stat');
+          if(stat&&!stat.dataset.done){stat.dataset.done="1";countUp(stat);}
+        }
+        io.unobserve(en.target);
+      }
+    });
+  },{threshold:.18});
+  document.querySelectorAll('.rv,.log .entry,.cell').forEach(function(el){io.observe(el);});
+
+  function countUp(el){
+    var target=parseFloat(el.dataset.count),suffix=el.dataset.suffix||"";
+    var dec=(target%1!==0)?2:0,start=0,dur=1400,t0=null;
+    function tick(ts){
+      if(!t0)t0=ts;var p=Math.min((ts-t0)/dur,1);
+      var eased=1-Math.pow(1-p,3);
+      var val=(start+(target-start)*eased).toFixed(dec);
+      el.innerHTML=val+(suffix?'<span class="sfx">'+suffix+'</span>':'');
+      if(p<1)requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+
+/* ============================================================
+   NAV SCROLL STATE + MOBILE MENU
+   ============================================================ */
+(function(){
+  var header=document.getElementById('header');
+  window.addEventListener('scroll',function(){
+    if(window.scrollY>30)header.classList.add('scrolled');else header.classList.remove('scrolled');
+  });
+  var burger=document.getElementById('burger'),menu=document.getElementById('mobileMenu');
+  burger.addEventListener('click',function(){burger.classList.toggle('x');menu.classList.toggle('open');document.body.style.overflow=menu.classList.contains('open')?'hidden':'';});
+  menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){burger.classList.remove('x');menu.classList.remove('open');document.body.style.overflow='';});});
+})();
+
+/* ============================================================
+   FORM SUBMIT (Formspree AJAX)
+   ============================================================ */
+(function(){
+  var form=document.getElementById('contactForm');
+  var status=document.getElementById('formStatus');
+  if(!form)return;
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var btn=form.querySelector('button[type=submit]');
+    var label=btn.innerHTML;
+    btn.disabled=true;btn.innerHTML='Sending...';
+    fetch(form.action,{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}})
+    .then(function(res){
+      if(res.ok){
+        form.style.display='none';
+        status.classList.remove('err');
+        status.classList.add('show');
+        status.scrollIntoView({behavior:'smooth',block:'center'});
+      }else{
+        return res.json().then(function(d){throw new Error((d&&d.errors&&d.errors[0]&&d.errors[0].message)||'failed');});
+      }
+    })
+    .catch(function(){
+      btn.disabled=false;btn.innerHTML=label;
+      status.classList.add('show','err');
+      status.querySelector('h4').textContent='Send Failed';
+      status.querySelector('p').textContent='Something blocked the send. Try again in a moment.';
+      status.querySelector('.ico svg path').setAttribute('d','M18 6L6 18M6 6l12 12');
+    });
+  });
+})();
+</script>
+</body>
+</html>
